@@ -7,6 +7,9 @@ on:
 jobs:
   build-kext:
     runs-on: macos-15
+    defaults:
+      run:
+        working-directory: GLKSequoia
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,4 +37,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GLKSequoia-kext-x86_64
-          path: GLKSequoia-0.1.0-x86_64.zip
+          path: GLKSequoia/GLKSequoia-0.1.0-x86_64.zip
