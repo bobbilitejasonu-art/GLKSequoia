@@ -1,0 +1,37 @@
+name: Build GLKSequoia.kext (x86_64)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-kext:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show macOS SDK & Xcode info
+        run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-path
+
+      - name: Build GLKSequoia.kext (x86_64)
+        run: make all
+
+      - name: Verify Mach-O KEXTBUNDLE & Info.plist
+        run: |
+          make verify
+          otool -hv build/GLKSequoia.kext/Contents/MacOS/GLKSequoia | grep -q "X86_64"
+          otool -hv build/GLKSequoia.kext/Contents/MacOS/GLKSequoia | grep -q "KEXTBUNDLE"
+
+      - name: Package GLKSequoia.kext artifact
+        run: |
+          cd build
+          zip -r ../GLKSequoia-0.1.0-x86_64.zip GLKSequoia.kext
+
+      - name: Upload compiled kext ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: GLKSequoia-kext-x86_64
+          path: GLKSequoia-0.1.0-x86_64.zip
